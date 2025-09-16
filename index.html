@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificando Conexión...</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .loader {
+            border-top-color: #3498db;
+            animation: spin 1.5s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .checkmark-container {
+            display: none; /* Oculto por defecto */
+        }
+        .checkmark {
+            stroke-width: 4;
+            stroke: #22c55e; /* Verde */
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: draw 1s ease-in-out forwards;
+        }
+        @keyframes draw {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Contenedor principal para centrar el contenido -->
+    <div class="flex flex-col items-center justify-center min-h-screen bg-cover bg-center bg-no-repeat" style="background-image: url('https://images.unsplash.com/photo-1558346549-14a29a7f0582?q=80&w=2070&auto=format&fit=crop');">
+        <div class="bg-black bg-opacity-60 p-8 md:p-12 rounded-2xl shadow-2xl text-center backdrop-blur-sm w-11/12 md:w-auto">
+            
+            <!-- Contenido principal -->
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Comprobando tu conexión</h1>
+            <p class="text-gray-300 text-lg md:text-xl mb-8 min-h-[3rem]">Realizando una comprobación de seguridad...</p>
+            
+            <!-- Contenedor para la animación (Loader o Checkmark) -->
+            <div id="animation-container" class="flex justify-center items-center mb-8 h-24 w-24 mx-auto">
+                <!-- Animación de carga -->
+                <div id="loader" class="loader ease-linear rounded-full border-8 border-t-8 border-gray-400 h-24 w-24"></div>
+                <!-- Animación de Checkmark (SVG) -->
+                <div id="checkmark-container" class="checkmark-container h-24 w-24">
+                    <svg class="w-full h-full" viewBox="0 0 52 52">
+                        <circle cx="26" cy="26" r="25" fill="none" stroke="#4a5568" stroke-width="2"/>
+                        <path class="checkmark" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Enlace de respaldo por si la redirección falla -->
+            <p class="text-sm text-gray-400">
+                Si no eres redirigido automáticamente,
+                <a href="https://cutt.ly/IrVIyWxd" class="text-blue-400 hover:text-blue-300 underline font-semibold">haz clic aquí</a>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Script para la lógica de verificación y redirección -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Elementos del DOM
+            const loader = document.getElementById('loader');
+            const checkmarkContainer = document.getElementById('checkmark-container');
+            const statusText = document.querySelector('.text-gray-300');
+            const titleText = document.querySelector('h1');
+
+            // URL de redirección
+            const redirectUrl = 'https://cutt.ly/IrVIyWxd';
+
+            // Obtenemos el User Agent del navegador
+            const userAgent = navigator.userAgent;
+
+            // Comprobamos si es el rastreador de Facebook
+            const isFacebookBot = /facebookexternalhit/i.test(userAgent) || /Facebot/i.test(userAgent);
+
+            // Si es el bot de Facebook, ajustamos la UI y detenemos el script.
+            if (isFacebookBot) {
+                if (loader) loader.style.display = 'none';
+                titleText.textContent = 'Contenido listo para compartir';
+                statusText.textContent = 'Vista previa para Facebook.';
+                return; 
+            }
+
+            // --- Lógica para usuarios normales ---
+
+            // 1. Simular la verificación (dura 2.5 segundos)
+            setTimeout(function() {
+                // Ocultar el loader y mostrar el checkmark
+                loader.style.display = 'none';
+                checkmarkContainer.style.display = 'block';
+
+                // Actualizar textos
+                titleText.textContent = '¡Verificación Completa!';
+                statusText.textContent = 'Todo en orden. Serás redirigido en breve...';
+
+                // 2. Esperar 1.5 segundos más y luego intentar la redirección forzada
+                setTimeout(function() {
+                    // Detectar si el usuario está en Android
+                    const isAndroid = /Android/i.test(userAgent);
+                    
+                    if (isAndroid) {
+                        // Para Android, se crea un "intent" que solicita abrir la URL en Chrome.
+                        // Esto es más efectivo para salir del navegador de la app.
+                        const urlWithoutScheme = redirectUrl.replace(/^https?:\/\//, '');
+                        const intentUrl = `intent://${urlWithoutScheme}#Intent;scheme=https;package=com.android.chrome;end`;
+                        window.location.href = intentUrl;
+                    } else {
+                        // Para iOS y otros sistemas operativos, una redirección estándar es la opción más segura
+                        // ya que no hay un método universal para forzar la apertura en Safari.
+                        window.location.href = redirectUrl;
+                    }
+                }, 1500);
+
+            }, 2500);
+        });
+    </script>
+</body>
+</html>
+
+
